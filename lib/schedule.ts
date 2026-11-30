@@ -9,6 +9,10 @@ export const SERVICES = [
   { id: "flow-full-body", name: "Flow Full Body", durationMinutes: 55, priceCents: 35000 },
   { id: "stretching-meditation", name: "Stretching & Meditation", durationMinutes: 55, priceCents: 35000 },
   { id: "reformer-burn", name: "Reformer Burn", durationMinutes: 55, priceCents: 35000 },
+  { id: "reformer-sculpt", name: "Reformer Sculpt", durationMinutes: 55, priceCents: 35000 },
+  { id: "stretch-relax-restore", name: "Stretch: Relax & Restore", durationMinutes: 55, priceCents: 35000 },
+  { id: "sculpt-model-training", name: "Sculpt: Model Training", durationMinutes: 55, priceCents: 35000 },
+  { id: "power-strength", name: "Power Strength", durationMinutes: 55, priceCents: 35000 },
   { id: "yoga-soundbath", name: "Yoga y Soundbath", durationMinutes: 55, priceCents: 35000 },
 ] as const;
 

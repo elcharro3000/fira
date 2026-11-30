@@ -3,17 +3,7 @@
 import { FormEvent, Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
-import { getSlotStartsAt } from "@/lib/schedule";
-
-const SERVICE_NAMES: Record<string, string> = {
-  "core-sculpt": "Core Sculpt",
-  "lower-body-burn": "Lower Body Burn",
-  "full-body-burn": "Full Body Burn",
-  "flow-full-body": "Flow Full Body",
-  "stretching-meditation": "Stretching & Meditation",
-  "reformer-burn": "Reformer Burn",
-  "yoga-soundbath": "Yoga y Soundbath",
-};
+import { SERVICES, getSlotStartsAt } from "@/lib/schedule";
 
 function formatSlot(slotId: string | null): string | null {
   if (!slotId) return null;
@@ -49,7 +39,7 @@ function ReservaContent() {
   const serviceId = searchParams.get("serviceId") ?? "reformer-burn";
   const slotId = searchParams.get("slotId");
   const cancelled = searchParams.get("cancelled") === "1";
-  const serviceName = SERVICE_NAMES[serviceId] ?? "Clase";
+  const serviceName = SERVICES.find((service) => service.id === serviceId)?.name ?? "Clase";
   const slotLabel = formatSlot(slotId);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {

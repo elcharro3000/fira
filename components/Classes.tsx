@@ -1,4 +1,15 @@
-const classes = [
+interface ClassDetails {
+  name: string;
+  serviceId: string;
+  active: boolean;
+  description: string;
+  intensity: string;
+  icon: string;
+  intro?: string;
+  tagline?: string;
+}
+
+const classes: ClassDetails[] = [
   {
     name: "Core Sculpt",
     serviceId: "core-sculpt",
@@ -47,11 +58,55 @@ const classes = [
   {
     name: "Reformer Burn",
     serviceId: "reformer-burn",
-    active: true,
+    active: false,
     description:
       "Clase intensa y fluida que trabaja todo el cuerpo, combinando fuerza, control y resistencia desde un enfoque consciente.",
     intensity: "Alta",
     icon: "💪",
+  },
+  {
+    name: "REFORMER SCULPT",
+    serviceId: "reformer-sculpt",
+    active: true,
+    intro: "Not your typical Reformer class.",
+    description:
+      "An elevated, high-intensity Reformer experience combining Pilates precision, dynamic resistance, and sculpt-focused sequences. Designed to challenge your core, build strength, and enhance full-body definition through controlled movements and seamless transitions.",
+    tagline: "DEEP CORE. FULL BODY BURN. INTENTIONAL MOVEMENT.",
+    intensity: "Alta",
+    icon: "💪",
+  },
+  {
+    name: "SCULPT: MODEL TRAINING",
+    serviceId: "sculpt-model-training",
+    active: true,
+    intro: "Not Pilates. Not strength training. Somewhere in between.",
+    description:
+      "A full-body sculpt experience combining Pilates-inspired movements, light weights, and high-repetition sequences. Designed to build strength, refine posture, and sculpt every muscle through precise, controlled, and intentional movement.",
+    tagline: "LOW IMPACT. HIGH BURN. VERY INTENTIONAL.",
+    intensity: "Alta",
+    icon: "✨",
+  },
+  {
+    name: "STRETCH: RELAX & RESTORE",
+    serviceId: "stretch-relax-restore",
+    active: true,
+    intro: "The art of slowing down.",
+    description:
+      "A restorative experience designed to release tension, improve flexibility, and reconnect body and mind. Through deep stretching, mindful movement, intentional breathing, and guided meditation, each session invites you to slow down, reset, and find balance.",
+    tagline: "SLOW DOWN. LET GO. RESTORE.",
+    intensity: "Baja",
+    icon: "🌿",
+  },
+  {
+    name: "POWER STRENGTH",
+    serviceId: "power-strength",
+    active: true,
+    intro: "Where strength meets intensity.",
+    description:
+      "A high-energy, full-body workout combining functional training, explosive movements, and dynamic strength sequences. Designed to build power, boost endurance, and challenge your athletic performance through a powerful mix of strength, cardio, and conditioning. Expect explosive energy, elevated heart rates, and a full-body challenge that pushes you beyond your comfort zone.",
+    tagline: "MOVE FASTER. FEEL STRONGER. POWER THROUGH.",
+    intensity: "Alta",
+    icon: "⚡",
   },
   {
     name: "Yoga y Soundbath",
@@ -116,9 +171,19 @@ export default function Classes() {
                 <IntensityBadge level={cls.intensity} />
               </div>
               <h3 className="text-xl font-bold">{cls.name}</h3>
+              {cls.intro && (
+                <p className="font-[family-name:var(--font-playfair)] text-base italic leading-relaxed text-foreground">
+                  {cls.intro}
+                </p>
+              )}
               <p className="text-warm-gray text-sm leading-relaxed flex-grow">
                 {cls.description}
               </p>
+              {cls.tagline && (
+                <p className="text-xs font-bold tracking-[0.14em] text-coral">
+                  {cls.tagline}
+                </p>
+              )}
               <a
                 href={`/reserva?serviceId=${cls.serviceId}`}
                 className="inline-flex min-h-11 items-center gap-2 text-coral font-semibold text-sm group-hover:gap-3 transition-all duration-300"
