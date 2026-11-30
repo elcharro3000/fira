@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
+import { useLanguage } from "@/components/LanguageProvider";
+import { getIntlLocale, getServiceDisplayName, type Locale } from "@/lib/i18n";
 
 interface Slot {
   date: string;
@@ -16,54 +18,99 @@ interface Slot {
 }
 
 const DEFAULT_SERVICE_ID = "reformer-burn";
+const STUDIO_TIME_ZONE = "America/Mexico_City";
 
-const DAY_LABELS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
-const MONTH_LABELS = [
-  "ene", "feb", "mar", "abr", "may", "jun",
-  "jul", "ago", "sep", "oct", "nov", "dic",
-];
+const copy: Record<Locale, Record<string, string>> = {
+  en: {
+    title: "Class",
+    titleAccent: "calendar",
+    subtitle: "Select a class to reserve your spot.",
+    previousWeek: "Previous week",
+    nextWeek: "Next week",
+    loading: "Loading schedule...",
+    loadError: "We couldn't load the schedule. Please try again later.",
+    empty: "There are no classes scheduled for this week.",
+    reserve: "Reserve",
+    past: "Past",
+    full: "Full",
+    available: "Available",
+  },
+  es: {
+    title: "Calendario de",
+    titleAccent: "clases",
+    subtitle: "Selecciona una clase para reservar tu lugar.",
+    previousWeek: "Semana anterior",
+    nextWeek: "Semana siguiente",
+    loading: "Cargando horarios...",
+    loadError: "No pudimos cargar los horarios. Intenta de nuevo más tarde.",
+    empty: "No hay clases programadas para esta semana.",
+    reserve: "Reservar",
+    past: "Pasado",
+    full: "Lleno",
+    available: "Disponible",
+  },
+};
+
+function getStudioToday(): Date {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: STUDIO_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return new Date(Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day), 12));
+}
+
+function toDateKey(date: Date): string {
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+}
 
 function getMondayOfWeek(date: Date): Date {
   const d = new Date(date);
-  const day = d.getDay();
+  const day = d.getUTCDay();
   const diff = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + diff);
-  d.setHours(0, 0, 0, 0);
+  d.setUTCDate(d.getUTCDate() + diff);
   return d;
 }
 
-function formatSlotTime(hour: number, minute: number): string {
-  const period = hour < 12 ? "am" : "pm";
-  const h = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
-  return `${h}:${String(minute).padStart(2, "0")} ${period}`;
+function formatSlotTime(hour: number, minute: number, locale: Locale): string {
+  return new Intl.DateTimeFormat(getIntlLocale(locale), {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(2020, 0, 1, hour, minute)));
 }
 
-function formatDateRange(monday: Date): string {
+function formatDateRange(monday: Date, locale: Locale): string {
   const sunday = new Date(monday);
-  sunday.setDate(monday.getDate() + 6);
-  const m1 = MONTH_LABELS[monday.getMonth()];
-  const m2 = MONTH_LABELS[sunday.getMonth()];
-  const sameMonth = monday.getMonth() === sunday.getMonth();
-  return sameMonth
-    ? `${monday.getDate()} – ${sunday.getDate()} ${m1} ${monday.getFullYear()}`
-    : `${monday.getDate()} ${m1} – ${sunday.getDate()} ${m2} ${monday.getFullYear()}`;
+  sunday.setUTCDate(monday.getUTCDate() + 6);
+  return new Intl.DateTimeFormat(getIntlLocale(locale), {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).formatRange(monday, sunday);
 }
 
 export default function CalendarioPage() {
   const router = useRouter();
-  const [monday, setMonday] = useState<Date>(() => getMondayOfWeek(new Date()));
+  const { locale } = useLanguage();
+  const text = copy[locale];
+  const [monday, setMonday] = useState<Date>(() => getMondayOfWeek(getStudioToday()));
   const [slots, setSlots] = useState<Slot[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   const weekDays = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(monday);
-    d.setDate(monday.getDate() + i);
+    d.setUTCDate(monday.getUTCDate() + i);
     return d;
   });
 
-  const fromStr = weekDays[0].toISOString().slice(0, 10);
-  const toStr = weekDays[6].toISOString().slice(0, 10);
+  const fromStr = toDateKey(weekDays[0]);
+  const toStr = toDateKey(weekDays[6]);
 
   const fetchAvailability = useCallback(async () => {
     setLoading(true);
@@ -92,13 +139,13 @@ export default function CalendarioPage() {
 
   const prevWeek = () => {
     const d = new Date(monday);
-    d.setDate(d.getDate() - 7);
+    d.setUTCDate(d.getUTCDate() - 7);
     setMonday(d);
   };
 
   const nextWeek = () => {
     const d = new Date(monday);
-    d.setDate(d.getDate() + 7);
+    d.setUTCDate(d.getUTCDate() + 7);
     setMonday(d);
   };
 
@@ -109,6 +156,7 @@ export default function CalendarioPage() {
   };
 
   const now = new Date();
+  const todayKey = toDateKey(getStudioToday());
   const slotsByDateTime = new Map<string, Slot[]>();
   const allTimes = new Set<string>();
   slots.forEach((slot) => {
@@ -132,13 +180,13 @@ export default function CalendarioPage() {
           {/* Header */}
           <div className="text-center mb-10">
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-2">
-              Calendario de{" "}
+              {text.title}{" "}
               <span className="font-[family-name:var(--font-playfair)] italic text-coral">
-                clases
+                {text.titleAccent}
               </span>
             </h1>
             <p className="text-warm-gray">
-              Selecciona una clase para reservar tu lugar.
+              {text.subtitle}
             </p>
           </div>
 
@@ -151,16 +199,16 @@ export default function CalendarioPage() {
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
               </svg>
-              Semana anterior
+              {text.previousWeek}
             </button>
             <span className="font-semibold text-sm sm:text-base">
-              {formatDateRange(monday)}
+              {formatDateRange(monday, locale)}
             </span>
             <button
               onClick={nextWeek}
               className="flex items-center gap-1 text-sm font-medium text-warm-gray hover:text-coral transition-colors"
             >
-              Semana siguiente
+              {text.nextWeek}
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
               </svg>
@@ -169,14 +217,14 @@ export default function CalendarioPage() {
 
           {/* Calendar grid */}
           {loading ? (
-            <div className="text-center py-20 text-warm-gray">Cargando horarios...</div>
+            <div className="text-center py-20 text-warm-gray">{text.loading}</div>
           ) : error ? (
             <div className="text-center py-20 text-warm-gray">
-              No pudimos cargar los horarios. Intenta de nuevo más tarde.
+              {text.loadError}
             </div>
           ) : sortedTimes.length === 0 ? (
             <div className="text-center py-20 text-warm-gray">
-              No hay clases programadas para esta semana.
+              {text.empty}
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -186,7 +234,7 @@ export default function CalendarioPage() {
                     {/* Time label column header */}
                     <th className="w-20" />
                     {weekDays.map((day, i) => {
-                      const isToday = day.toDateString() === new Date().toDateString();
+                      const isToday = toDateKey(day) === todayKey;
                       return (
                         <th key={i} className="text-center pb-2">
                           <div
@@ -194,7 +242,10 @@ export default function CalendarioPage() {
                               isToday ? "text-coral" : "text-warm-gray"
                             }`}
                           >
-                            {DAY_LABELS[day.getDay()]}
+                            {new Intl.DateTimeFormat(getIntlLocale(locale), {
+                              weekday: "short",
+                              timeZone: "UTC",
+                            }).format(day)}
                           </div>
                           <div
                             className={`text-lg font-bold mt-0.5 w-9 h-9 mx-auto flex items-center justify-center rounded-full ${
@@ -203,7 +254,7 @@ export default function CalendarioPage() {
                                 : "text-foreground"
                             }`}
                           >
-                            {day.getDate()}
+                            {new Intl.NumberFormat(getIntlLocale(locale)).format(day.getUTCDate())}
                           </div>
                         </th>
                       );
@@ -217,10 +268,10 @@ export default function CalendarioPage() {
                       <tr key={timeStr}>
                         {/* Time label */}
                         <td className="text-right pr-3 text-xs text-warm-gray whitespace-nowrap py-1">
-                          {formatSlotTime(rowH, rowM)}
+                          {formatSlotTime(rowH, rowM, locale)}
                         </td>
                         {weekDays.map((day, di) => {
-                          const dateStr = day.toISOString().slice(0, 10);
+                          const dateStr = toDateKey(day);
                           const timeKey = `${rowH}:${String(rowM).padStart(2, "0")}`;
                           const daySlots = slotsByDateTime.get(`${dateStr}-${timeKey}`) ?? [];
 
@@ -247,18 +298,22 @@ export default function CalendarioPage() {
                                       }`}
                                     >
                                       <p className="text-xs font-medium text-foreground mb-1">
-                                        {slot.className}
+                                        {getServiceDisplayName(
+                                          slot.serviceId,
+                                          locale,
+                                          locale === "es" ? "Clase" : "Class",
+                                        )}
                                       </p>
                                       {bookable ? (
                                         <button
                                           onClick={() => handleReservar(slot)}
                                           className="w-full text-xs font-semibold text-coral hover:text-coral-dark transition-colors"
                                         >
-                                          Reservar
+                                          {text.reserve}
                                         </button>
                                       ) : (
                                         <span className="text-xs text-warm-gray">
-                                          {isPast ? "Pasado" : "Lleno"}
+                                          {isPast ? text.past : text.full}
                                         </span>
                                       )}
                                     </div>
@@ -280,15 +335,15 @@ export default function CalendarioPage() {
           <div className="flex items-center gap-6 mt-6 justify-center text-xs text-warm-gray">
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 rounded-sm bg-white border border-peach/40" />
-              Disponible
+              {text.available}
             </div>
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 rounded-sm bg-coral/10 border border-coral/20" />
-              Lleno
+              {text.full}
             </div>
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 rounded-sm bg-white/30 border border-peach/20 opacity-40" />
-              Pasado
+              {text.past}
             </div>
           </div>
         </div>

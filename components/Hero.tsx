@@ -1,6 +1,28 @@
+"use client";
+
+import { useLanguage } from "@/components/LanguageProvider";
 import { BOOKING_URL } from "@/lib/constants";
 
 export default function Hero() {
+  const { locale } = useLanguage();
+  const copy = locale === "es"
+    ? {
+        heading: ["Da el primer paso", "más allá de tus"],
+        accent: "límites",
+        subtitle:
+          "FIRA Wellness Club te invita a descubrir un camino donde tu cuerpo, tu mente y tu energía son prioridad. Pilates reformer en un espacio diseñado para ti.",
+        book: "Reserva una clase",
+        learnMore: "Conoce más",
+      }
+    : {
+        heading: ["Take the first step", "beyond your"],
+        accent: "limits",
+        subtitle:
+          "FIRA Wellness Club invites you to discover a path where your body, mind, and energy come first. Reformer Pilates in a space designed for you.",
+        book: "Book a class",
+        learnMore: "Learn more",
+      };
+
   return (
     <section
       id="inicio"
@@ -31,12 +53,12 @@ export default function Hero() {
         <h1
           className="reveal-up reveal-delay-2 text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight leading-[1.1] mb-6"
         >
-          Da el primer paso
+          {copy.heading[0]}
           <br />
-          más allá de tus
+          {copy.heading[1]}
           <br />
           <span className="font-[family-name:var(--font-playfair)] italic text-coral">
-            límites
+            {copy.accent}
           </span>
         </h1>
 
@@ -44,9 +66,7 @@ export default function Hero() {
         <p
           className="reveal-up reveal-delay-3 text-base sm:text-lg text-warm-gray max-w-xl mx-auto mb-10 leading-relaxed"
         >
-          FIRA Wellness Club te invita a descubrir un camino donde tu cuerpo, tu
-          mente y tu energía son prioridad. Pilates reformer en un espacio
-          diseñado para ti.
+          {copy.subtitle}
         </p>
 
         {/* CTAs */}
@@ -57,7 +77,7 @@ export default function Hero() {
             href={BOOKING_URL}
             className="group flex items-center gap-2 bg-coral text-white px-8 py-3.5 rounded-full font-semibold text-base hover:bg-coral-dark transition-all duration-300 shadow-lg shadow-coral/25 hover:shadow-xl hover:shadow-coral/30"
           >
-            Reserva Clase
+            {copy.book}
             <svg
               className="w-4 h-4 transition-transform group-hover:translate-x-1"
               fill="none"
@@ -89,7 +109,7 @@ export default function Hero() {
                 d="M19 9l-7 4-7-4m14 4l-7 4-7-4"
               />
             </svg>
-            Conoce Más
+            {copy.learnMore}
           </a>
         </div>
       </div>

@@ -1,65 +1,63 @@
-const plans = [
+"use client";
+
+import { useLanguage } from "@/components/LanguageProvider";
+
+const planDetails = [
   {
-    name: "Esencial",
-    classes: "5 Clases por mes",
     price: "$1,600",
-    period: "/mes",
     popular: false,
     stripeUrl: "https://buy.stripe.com/8x27sF5sv1TQgB7b63afS0j",
-    features: [
-      "5 clases al mes",
-      "Acceso a todas las modalidades",
-      "Reserva desde la app",
-    ],
   },
   {
-    name: "Balance",
-    classes: "8 Clases por mes",
     price: "$2,400",
-    period: "/mes",
     popular: false,
     stripeUrl: "https://buy.stripe.com/fZu00d1cf41Yfx30rpafS0k",
-    features: [
-      "8 clases al mes",
-      "Acceso a todas las modalidades",
-      "Reserva desde la app",
-      "Flexibilidad de horarios",
-    ],
   },
   {
-    name: "Intenso",
-    classes: "12 Clases por mes",
     price: "$3,360",
-    period: "/mes",
     popular: true,
     stripeUrl: "https://buy.stripe.com/4gMbIVaMP0PM4Sp6PNafS0l",
-    features: [
-      "12 clases al mes",
-      "Acceso a todas las modalidades",
-      "Reserva desde la app",
-      "Flexibilidad de horarios",
-      "Prioridad en reservas",
-    ],
   },
   {
-    name: "Ilimitado",
-    classes: "Clases ilimitadas",
     price: "$4,500",
-    period: "/mes",
     popular: false,
     stripeUrl: "https://buy.stripe.com/cNi14hf35buqesZ7TRafS0m",
-    features: [
-      "Clases ilimitadas",
-      "Acceso a todas las modalidades",
-      "Reserva desde la app",
-      "Máxima flexibilidad",
-      "Prioridad en reservas",
-      "Experiencia premium",
-    ],
   },
 ];
 
 export default function Pricing() {
+  const { locale } = useLanguage();
+  const copy = locale === "es"
+    ? {
+        heading: "Planes y",
+        accent: "precios",
+        subtitle: "Tu membresía incluye acceso a clases diseñadas para fortalecer, estilizar y equilibrar tu cuerpo de forma inteligente y sostenible.",
+        popular: "Más popular",
+        period: "/mes",
+        cta: "Suscribirme",
+        plans: [
+          { name: "Esencial", classes: "5 clases al mes", features: ["5 clases al mes", "Acceso a todas las modalidades", "Reserva desde la app"] },
+          { name: "Balance", classes: "8 clases al mes", features: ["8 clases al mes", "Acceso a todas las modalidades", "Reserva desde la app", "Flexibilidad de horarios"] },
+          { name: "Intenso", classes: "12 clases al mes", features: ["12 clases al mes", "Acceso a todas las modalidades", "Reserva desde la app", "Flexibilidad de horarios", "Prioridad en reservas"] },
+          { name: "Ilimitado", classes: "Clases ilimitadas", features: ["Clases ilimitadas", "Acceso a todas las modalidades", "Reserva desde la app", "Máxima flexibilidad", "Prioridad en reservas", "Experiencia premium"] },
+        ],
+      }
+    : {
+        heading: "Plans and",
+        accent: "pricing",
+        subtitle: "Your membership includes access to classes designed to strengthen, sculpt, and balance your body intelligently and sustainably.",
+        popular: "Most popular",
+        period: "/month",
+        cta: "Subscribe",
+        plans: [
+          { name: "Essential", classes: "5 classes per month", features: ["5 classes per month", "Access to every class format", "Book through the app"] },
+          { name: "Balance", classes: "8 classes per month", features: ["8 classes per month", "Access to every class format", "Book through the app", "Flexible scheduling"] },
+          { name: "Intense", classes: "12 classes per month", features: ["12 classes per month", "Access to every class format", "Book through the app", "Flexible scheduling", "Priority booking"] },
+          { name: "Unlimited", classes: "Unlimited classes", features: ["Unlimited classes", "Access to every class format", "Book through the app", "Maximum flexibility", "Priority booking", "Premium experience"] },
+        ],
+      };
+  const plans = planDetails.map((details, index) => ({ ...details, ...copy.plans[index] }));
+
   return (
     <section id="precios" className="relative py-24 md:py-32 px-4">
       <div className="max-w-6xl mx-auto">
@@ -68,14 +66,13 @@ export default function Pricing() {
           className="reveal-up text-center mb-16 max-w-2xl mx-auto"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-4">
-            Planes y{" "}
+            {copy.heading}{" "}
             <span className="font-[family-name:var(--font-playfair)] italic text-coral">
-              precios
+              {copy.accent}
             </span>
           </h2>
           <p className="text-warm-gray text-base sm:text-lg leading-relaxed">
-            Con tu membresía tienes acceso a clases diseñadas para fortalecer,
-            estilizar y equilibrar tu cuerpo de forma inteligente y sostenible.
+            {copy.subtitle}
           </p>
         </div>
 
@@ -96,7 +93,7 @@ export default function Pricing() {
               {plan.popular && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                   <span className="bg-white text-coral text-xs font-bold px-4 py-1.5 rounded-full shadow-md">
-                    Más Popular
+                    {copy.popular}
                   </span>
                 </div>
               )}
@@ -123,7 +120,7 @@ export default function Pricing() {
                     plan.popular ? "text-white/70" : "text-warm-gray"
                   }`}
                 >
-                  {plan.period}
+                  {copy.period}
                 </span>
               </div>
 
@@ -168,7 +165,7 @@ export default function Pricing() {
                     : "bg-coral text-white hover:bg-coral-dark shadow-md shadow-coral/15"
                 }`}
               >
-                Suscribirme
+                {copy.cta}
               </a>
             </div>
           ))}

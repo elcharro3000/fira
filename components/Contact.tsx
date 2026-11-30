@@ -1,4 +1,8 @@
-const contactInfo = [
+"use client";
+
+import { useLanguage } from "@/components/LanguageProvider";
+
+const contactDetails = [
   {
     icon: (
       <svg className="w-6 h-6 text-coral" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -6,8 +10,6 @@ const contactInfo = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
       </svg>
     ),
-    label: "Dirección",
-    value: "Av. Horacio 632, Polanco\nCiudad de México",
     href: "https://maps.google.com/?q=Av.+Horacio+632+Polanco+Ciudad+de+Mexico",
   },
   {
@@ -16,19 +18,51 @@ const contactInfo = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
       </svg>
     ),
-    label: "Email",
     value: "firawellness@gmail.com",
     href: "mailto:firawellness@gmail.com",
   },
 ];
 
-const hours = [
-  { days: "Lunes - Viernes", time: "7:00 am – 9:00 pm" },
-  { days: "Sábado", time: "8:00 am – 8:00 pm" },
-  { days: "Domingo", time: "8:00 am – 8:00 pm" },
-];
-
 export default function Contact() {
+  const { locale } = useLanguage();
+  const copy = locale === "es"
+    ? {
+        heading: "Encuéntranos",
+        accent: "aquí",
+        subtitle: "Visítanos en nuestro estudio en el corazón de Polanco.",
+        contact: [
+          { label: "Dirección", value: "Av. Horacio 632, Polanco\nCiudad de México" },
+          { label: "Correo electrónico" },
+        ],
+        hoursHeading: "Horarios",
+        hours: [
+          { days: "Lunes - Viernes", time: "7:00 am – 9:00 pm" },
+          { days: "Sábado", time: "8:00 am – 8:00 pm" },
+          { days: "Domingo", time: "8:00 am – 8:00 pm" },
+        ],
+        mapTitle: "FIRA Wellness Club — Av. Horacio 632, Polanco, Ciudad de México",
+      }
+    : {
+        heading: "Find us",
+        accent: "here",
+        subtitle: "Visit our studio in the heart of Polanco.",
+        contact: [
+          { label: "Address", value: "Av. Horacio 632, Polanco\nMexico City" },
+          { label: "Email" },
+        ],
+        hoursHeading: "Hours",
+        hours: [
+          { days: "Monday - Friday", time: "7:00 am – 9:00 pm" },
+          { days: "Saturday", time: "8:00 am – 8:00 pm" },
+          { days: "Sunday", time: "8:00 am – 8:00 pm" },
+        ],
+        mapTitle: "FIRA Wellness Club — Av. Horacio 632, Polanco, Mexico City",
+      };
+  const contactInfo = contactDetails.map((details, index) => ({
+    ...details,
+    ...copy.contact[index],
+  }));
+
   return (
     <section id="contacto" className="relative py-24 md:py-32 px-4">
       {/* Background accent */}
@@ -40,13 +74,13 @@ export default function Contact() {
           className="reveal-up text-center mb-16 max-w-2xl mx-auto"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-4">
-            Encuéntranos{" "}
+            {copy.heading}{" "}
             <span className="font-[family-name:var(--font-playfair)] italic text-coral">
-              aquí
+              {copy.accent}
             </span>
           </h2>
           <p className="text-warm-gray text-base sm:text-lg leading-relaxed">
-            Visítanos en nuestro estudio en el corazón de Polanco.
+            {copy.subtitle}
           </p>
         </div>
 
@@ -132,11 +166,11 @@ export default function Contact() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
-              <h3 className="text-xl font-bold">Horarios</h3>
+              <h3 className="text-xl font-bold">{copy.hoursHeading}</h3>
             </div>
 
             <div className="space-y-4 flex-grow">
-              {hours.map((h, index) => (
+              {copy.hours.map((h, index) => (
                 <div
                   key={index}
                   className="flex items-center justify-between py-3 border-b border-peach/20 last:border-0"
@@ -150,7 +184,7 @@ export default function Contact() {
             {/* Google Maps embed: Av. Horacio 632, Polanco, CDMX */}
             <div className="mt-8 rounded-xl overflow-hidden h-48 bg-rose-glow/30">
               <iframe
-                title="FIRA Wellness Club — Av. Horacio 632, Polanco, Ciudad de México"
+                title={copy.mapTitle}
                 src="https://maps.google.com/maps?q=Av.+Horacio+632,+Polanco,+Ciudad+de+M%C3%A9xico&z=15&output=embed"
                 width="100%"
                 height="100%"

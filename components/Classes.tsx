@@ -1,3 +1,7 @@
+"use client";
+
+import { useLanguage } from "@/components/LanguageProvider";
+
 interface ClassDetails {
   name: string;
   serviceId: string;
@@ -119,7 +123,7 @@ const classes: ClassDetails[] = [
   },
 ];
 
-function IntensityBadge({ level }: { level: string }) {
+function IntensityBadge({ level, label }: { level: string; label: string }) {
   const colors: Record<string, string> = {
     Baja: "bg-green-100 text-green-700",
     Media: "bg-amber-100 text-amber-700",
@@ -127,12 +131,87 @@ function IntensityBadge({ level }: { level: string }) {
   };
   return (
     <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${colors[level] || ""}`}>
-      {level}
+      {label}
     </span>
   );
 }
 
 export default function Classes() {
+  const { locale } = useLanguage();
+  const copy = locale === "es"
+    ? {
+        heading: "Nuestras",
+        accent: "clases",
+        subtitle: "Cada sesión está diseñada para fortalecer, estilizar y equilibrar tu cuerpo de forma inteligente y sostenible.",
+        book: "Reserva una clase",
+        quote: "Suscribirte no es comprometerte con un entrenamiento. Es elegir un estilo de vida donde tu cuerpo, tu mente y tu energía son prioridad.",
+        intensity: { Baja: "Baja", Media: "Media", Alta: "Alta" },
+        classes: {
+          "reformer-sculpt": {
+            intro: "No es la típica clase de Reformer.",
+            description: "Una experiencia elevada y de alta intensidad en Reformer que combina la precisión de Pilates, resistencia dinámica y secuencias enfocadas en esculpir. Diseñada para desafiar tu core, desarrollar fuerza y definir todo el cuerpo mediante movimientos controlados y transiciones fluidas.",
+            tagline: "CORE PROFUNDO. ACTIVACIÓN TOTAL. MOVIMIENTO INTENCIONAL.",
+          },
+          "sculpt-model-training": {
+            intro: "No es Pilates. No es entrenamiento de fuerza. Es algo intermedio.",
+            description: "Una experiencia de cuerpo completo que combina movimientos inspirados en Pilates, pesas ligeras y secuencias de altas repeticiones. Diseñada para desarrollar fuerza, mejorar la postura y esculpir cada músculo mediante movimientos precisos, controlados e intencionales.",
+            tagline: "BAJO IMPACTO. ALTA INTENSIDAD. MUY INTENCIONAL.",
+          },
+          "stretch-relax-restore": {
+            intro: "El arte de bajar el ritmo.",
+            description: "Una experiencia restaurativa diseñada para liberar tensión, mejorar la flexibilidad y reconectar cuerpo y mente. Mediante estiramientos profundos, movimiento consciente, respiración intencional y meditación guiada, cada sesión te invita a bajar el ritmo, renovarte y encontrar equilibrio.",
+            tagline: "BAJA EL RITMO. SUELTA. RESTAURA.",
+          },
+          "power-strength": {
+            intro: "Donde la fuerza se encuentra con la intensidad.",
+            description: "Un entrenamiento energético de cuerpo completo que combina trabajo funcional, movimientos explosivos y secuencias dinámicas de fuerza. Diseñado para desarrollar potencia, aumentar la resistencia y desafiar tu rendimiento atlético con una poderosa mezcla de fuerza, cardio y acondicionamiento. Prepárate para una energía explosiva, un ritmo cardiaco elevado y un reto de cuerpo completo que te llevará más allá de tu zona de confort.",
+            tagline: "MUÉVETE MÁS RÁPIDO. SIÉNTETE MÁS FUERTE. SUPÉRATE.",
+          },
+          "yoga-soundbath": {
+            name: "Yoga y Soundbath",
+            description: "Una sesión para bajar el ritmo, mover el cuerpo con suavidad y cerrar con una experiencia sonora profunda que te ayuda a descansar y reconectar.",
+          },
+        },
+      }
+    : {
+        heading: "Our",
+        accent: "classes",
+        subtitle: "Every session is designed to strengthen, sculpt, and balance your body intelligently and sustainably.",
+        book: "Book a class",
+        quote: "A membership is more than a commitment to a workout. It is choosing a lifestyle where your body, mind, and energy come first.",
+        intensity: { Baja: "Low", Media: "Medium", Alta: "High" },
+        classes: {
+          "reformer-sculpt": {
+            intro: "Not your typical Reformer class.",
+            description: "An elevated, high-intensity Reformer experience combining Pilates precision, dynamic resistance, and sculpt-focused sequences. Designed to challenge your core, build strength, and enhance full-body definition through controlled movements and seamless transitions.",
+            tagline: "DEEP CORE. FULL BODY BURN. INTENTIONAL MOVEMENT.",
+          },
+          "sculpt-model-training": {
+            intro: "Not Pilates. Not strength training. Somewhere in between.",
+            description: "A full-body sculpt experience combining Pilates-inspired movements, light weights, and high-repetition sequences. Designed to build strength, refine posture, and sculpt every muscle through precise, controlled, and intentional movement.",
+            tagline: "LOW IMPACT. HIGH BURN. VERY INTENTIONAL.",
+          },
+          "stretch-relax-restore": {
+            intro: "The art of slowing down.",
+            description: "A restorative experience designed to release tension, improve flexibility, and reconnect body and mind. Through deep stretching, mindful movement, intentional breathing, and guided meditation, each session invites you to slow down, reset, and find balance.",
+            tagline: "SLOW DOWN. LET GO. RESTORE.",
+          },
+          "power-strength": {
+            intro: "Where strength meets intensity.",
+            description: "A high-energy, full-body workout combining functional training, explosive movements, and dynamic strength sequences. Designed to build power, boost endurance, and challenge your athletic performance through a powerful mix of strength, cardio, and conditioning. Expect explosive energy, elevated heart rates, and a full-body challenge that pushes you beyond your comfort zone.",
+            tagline: "MOVE FASTER. FEEL STRONGER. POWER THROUGH.",
+          },
+          "yoga-soundbath": {
+            name: "Yoga & Sound Bath",
+            description: "A session designed to help you slow down, move gently, and finish with an immersive sound experience that encourages deep rest and reconnection.",
+          },
+        },
+      };
+  const activeClasses = classes.filter((cls) => cls.active).map((cls) => ({
+    ...cls,
+    ...copy.classes[cls.serviceId as keyof typeof copy.classes],
+  }));
+
   return (
     <section id="clases" className="relative py-24 md:py-32 px-4">
       {/* Background accent */}
@@ -144,14 +223,13 @@ export default function Classes() {
           className="reveal-up text-center mb-16 max-w-2xl mx-auto"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-4">
-            Nuestras{" "}
+            {copy.heading}{" "}
             <span className="font-[family-name:var(--font-playfair)] italic text-coral">
-              clases
+              {copy.accent}
             </span>
           </h2>
           <p className="text-warm-gray text-base sm:text-lg leading-relaxed">
-            Cada sesión está diseñada para fortalecer, estilizar y equilibrar tu
-            cuerpo de forma inteligente y sostenible.
+            {copy.subtitle}
           </p>
         </div>
 
@@ -159,7 +237,7 @@ export default function Classes() {
         <div
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
         >
-          {classes.filter((cls) => cls.active).map((cls, index) => (
+          {activeClasses.map((cls, index) => (
             <div
               key={index}
               className={`reveal-up glass-card p-8 flex flex-col gap-4 transition-all duration-300 group ${
@@ -168,7 +246,7 @@ export default function Classes() {
             >
               <div className="flex items-start justify-between">
                 <span className="text-3xl">{cls.icon}</span>
-                <IntensityBadge level={cls.intensity} />
+                <IntensityBadge level={cls.intensity} label={copy.intensity[cls.intensity as keyof typeof copy.intensity]} />
               </div>
               <h3 className="text-xl font-bold">{cls.name}</h3>
               {cls.intro && (
@@ -188,7 +266,7 @@ export default function Classes() {
                 href={`/reserva?serviceId=${cls.serviceId}`}
                 className="inline-flex min-h-11 items-center gap-2 text-coral font-semibold text-sm group-hover:gap-3 transition-all duration-300"
               >
-                Reserva Clase
+                {copy.book}
                 <svg
                   className="w-4 h-4"
                   fill="none"
@@ -212,9 +290,7 @@ export default function Classes() {
           className="reveal-up text-center mt-16 max-w-3xl mx-auto"
         >
           <blockquote className="text-warm-gray text-base sm:text-lg italic leading-relaxed font-[family-name:var(--font-playfair)]">
-            &ldquo;Suscribirte no es comprometerte con un entrenamiento. Es elegir un
-            estilo de vida donde tu cuerpo, tu mente y tu energía son
-            prioridad.&rdquo;
+            &ldquo;{copy.quote}&rdquo;
           </blockquote>
         </div>
       </div>

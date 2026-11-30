@@ -1,4 +1,27 @@
+"use client";
+
+import { useLanguage } from "@/components/LanguageProvider";
+
 export default function Footer() {
+  const { locale } = useLanguage();
+  const copy = locale === "es"
+    ? {
+        home: "Inicio",
+        classes: "Clases",
+        memberships: "Membresías",
+        contact: "Contacto",
+        terms: "Términos",
+        copyright: "Todos los derechos reservados.",
+      }
+    : {
+        home: "Home",
+        classes: "Classes",
+        memberships: "Memberships",
+        contact: "Contact",
+        terms: "Terms",
+        copyright: "All rights reserved.",
+      };
+
   return (
     <footer className="relative py-12 px-4 border-t border-peach/20">
       <div className="max-w-6xl mx-auto">
@@ -10,18 +33,21 @@ export default function Footer() {
           </div>
 
           {/* Links */}
-          <div className="flex items-center gap-6 text-sm text-warm-gray">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm text-warm-gray">
             <a href="/#inicio" className="hover:text-coral transition-colors">
-              Inicio
+              {copy.home}
             </a>
             <a href="/#clases" className="hover:text-coral transition-colors">
-              Clases
+              {copy.classes}
             </a>
             <a href="/#precios" className="hover:text-coral transition-colors">
-              Membresias
+              {copy.memberships}
             </a>
             <a href="/#contacto" className="hover:text-coral transition-colors">
-              Contacto
+              {copy.contact}
+            </a>
+            <a href="/terminos" className="hover:text-coral transition-colors">
+              {copy.terms}
             </a>
           </div>
 
@@ -55,8 +81,7 @@ export default function Footer() {
         {/* Copyright */}
         <div className="mt-8 pt-6 border-t border-peach/15 text-center">
           <p className="text-xs text-warm-gray/60">
-            © {new Date().getFullYear()} FIRA Wellness Club. Todos los derechos
-            reservados.
+            © {new Date().getFullYear()} FIRA Wellness Club. {copy.copyright}
           </p>
         </div>
       </div>

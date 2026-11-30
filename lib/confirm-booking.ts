@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { sendBookingEmails } from "@/lib/booking-emails";
 import { sendBookingPhoneNotification } from "@/lib/booking-notifications";
 import { updateBookingStatus } from "@/lib/bookings-store";
+import { getServiceDisplayName, normalizeLocale } from "@/lib/i18n";
 
 export type ConfirmBookingResult =
   | "sent"
@@ -69,6 +70,7 @@ export async function confirmBookingAndSendEmails(
 
   const metadata = session.metadata ?? {};
   const bookingId = metadata.bookingId;
+  const locale = normalizeLocale(metadata.locale);
 
   if (bookingId) {
     updateBookingStatus(bookingId, "paid", session.id);
@@ -81,14 +83,17 @@ export async function confirmBookingAndSendEmails(
   const notificationPayload = {
     bookingId,
     sessionId: session.id,
-    serviceName: metadata.serviceName ?? "Clase FIRA",
+    serviceName:
+      metadata.serviceName ??
+      getServiceDisplayName(metadata.serviceId ?? "", locale, locale === "es" ? "Clase FIRA" : "FIRA Class"),
     startsAt: metadata.startsAt ?? "",
     customerName:
-      metadata.customerName ?? session.customer_details?.name ?? "Cliente",
+      metadata.customerName ?? session.customer_details?.name ?? (locale === "es" ? "Cliente" : "Guest"),
     customerEmail:
       metadata.customerEmail ?? session.customer_details?.email ?? "",
     customerPhone:
       metadata.customerPhone ?? session.customer_details?.phone ?? "",
+    locale,
   };
 
   const { customerEmailSent, studioEmailSent } = await sendBookingEmails(

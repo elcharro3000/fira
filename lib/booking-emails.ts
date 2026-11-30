@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { RESEND_FROM_EMAIL, STUDIO_EMAIL } from "@/lib/constants";
+import { getIntlLocale, type Locale } from "@/lib/i18n";
 
 export type BookingEmailPayload = {
   bookingId?: string;
@@ -9,6 +10,7 @@ export type BookingEmailPayload = {
   customerName: string;
   customerEmail: string;
   customerPhone: string;
+  locale: Locale;
 };
 
 export type BookingEmailResult = {
@@ -21,11 +23,11 @@ export type SendBookingEmailsOptions = {
   sendStudioEmail?: boolean;
 };
 
-function formatBookingDate(startsAt: string): string {
+function formatBookingDate(startsAt: string, locale: Locale): string {
   if (!startsAt) return "";
   const parsed = new Date(startsAt);
   if (Number.isNaN(parsed.getTime())) return startsAt;
-  return parsed.toLocaleDateString("es-MX", {
+  return parsed.toLocaleDateString(getIntlLocale(locale), {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -74,7 +76,29 @@ export async function sendBookingEmails(
     customerEmailSent: false,
     studioEmailSent: false,
   };
-  const formattedDate = formatBookingDate(payload.startsAt);
+  const formattedDate = formatBookingDate(payload.startsAt, payload.locale);
+  const studioFormattedDate = formatBookingDate(payload.startsAt, "es");
+  const customerCopy = payload.locale === "es"
+    ? {
+        subject: `Reserva confirmada — ${payload.serviceName}`,
+        title: "Reserva confirmada ✓",
+        greeting: `Hola ${payload.customerName},`,
+        message: "Tu clase en FIRA Wellness Club está confirmada.",
+        classLabel: "Clase",
+        dateLabel: "Fecha y hora",
+        addressLabel: "Dirección",
+        closing: "Nos vemos en el estudio.",
+      }
+    : {
+        subject: `Reservation confirmed — ${payload.serviceName}`,
+        title: "Reservation confirmed ✓",
+        greeting: `Hi ${payload.customerName},`,
+        message: "Your class at FIRA Wellness Club is confirmed.",
+        classLabel: "Class",
+        dateLabel: "Date and time",
+        addressLabel: "Address",
+        closing: "We’ll see you at the studio.",
+      };
 
   // Fire push notification regardless of email config — owner needs instant alerts
   await sendPushNotification(payload, formattedDate);
@@ -100,17 +124,17 @@ export async function sendBookingEmails(
         from: RESEND_FROM_EMAIL,
         to: payload.customerEmail,
         replyTo: STUDIO_EMAIL,
-        subject: `Reserva confirmada — ${payload.serviceName}`,
+        subject: customerCopy.subject,
         html: `
-          <h2 style="color:#E8587A;">Reserva confirmada ✓</h2>
-          <p>Hola ${payload.customerName},</p>
-          <p>Tu clase en FIRA Wellness Club está confirmada.</p>
+          <h2 style="color:#E8587A;">${customerCopy.title}</h2>
+          <p>${customerCopy.greeting}</p>
+          <p>${customerCopy.message}</p>
           <ul>
-            <li><strong>Clase:</strong> ${payload.serviceName}</li>
-            <li><strong>Fecha y hora:</strong> ${formattedDate}</li>
-            <li><strong>Dirección:</strong> Av. Horacio 632, Polanco, Ciudad de México</li>
+            <li><strong>${customerCopy.classLabel}:</strong> ${payload.serviceName}</li>
+            <li><strong>${customerCopy.dateLabel}:</strong> ${formattedDate}</li>
+            <li><strong>${customerCopy.addressLabel}:</strong> Av. Horacio 632, Polanco, Ciudad de México</li>
           </ul>
-          <p>Nos vemos en el estudio.</p>
+          <p>${customerCopy.closing}</p>
           <p>— FIRA Wellness Club</p>
         `,
       });
@@ -148,7 +172,7 @@ export async function sendBookingEmails(
           <p><strong>Email:</strong> ${payload.customerEmail}</p>
           <p><strong>Teléfono:</strong> ${payload.customerPhone}</p>
           <p><strong>Clase:</strong> ${payload.serviceName}</p>
-          <p><strong>Fecha y hora:</strong> ${formattedDate}</p>
+          <p><strong>Fecha y hora:</strong> ${studioFormattedDate}</p>
           <p><strong>Session Stripe:</strong> ${payload.sessionId}</p>
         `,
       });
